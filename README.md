@@ -85,10 +85,31 @@ Encontrou um bug ou quer melhorar a experiência em televisões? Abra uma [issue
 
 Distribuído sob a [licença MIT](LICENSE). Você pode usar, copiar, modificar e distribuir o projeto, preservando o aviso de direitos autorais e a licença.
 
+---
+
 <div align="center">
+
+<img src="./favicon.svg" alt="Ícone Fogos de Réveillon" width="64">
+
+### Uma virada inesquecível, em qualquer tela compatível.
+
+[![ABRIR NA TV](https://img.shields.io/badge/ABRIR_NA_TV-webatlas.com.br-E8BD70?style=for-the-badge&logo=googlechrome&logoColor=white)](https://webatlas.com.br/)
+[![BAIXAR ZIP](https://img.shields.io/badge/BAIXAR_ZIP-v1.0.0-172039?style=for-the-badge&logo=github&logoColor=white)](https://github.com/ciadasec/Fogos-Reveillon-2027/archive/refs/tags/v1.0.0.zip)
+
+[![GitHub Stars](https://img.shields.io/github/stars/ciadasec/Fogos-Reveillon-2027?style=flat-square&color=e8bd70)](https://github.com/ciadasec/Fogos-Reveillon-2027/stargazers)
+[![GitHub Forks](https://img.shields.io/github/forks/ciadasec/Fogos-Reveillon-2027?style=flat-square&color=758ac3)](https://github.com/ciadasec/Fogos-Reveillon-2027/forks)
+[![GitHub Release](https://img.shields.io/github/v/release/ciadasec/Fogos-Reveillon-2027?style=flat-square&color=22c55e)](https://github.com/ciadasec/Fogos-Reveillon-2027/releases/latest)
+
+Se o projeto fez parte da sua virada, deixe uma ⭐ no repositório!
 
 **Desenvolvido por [Cia da Sec](https://github.com/ciadasec)**
 
-[𝕏 @CIADASEC](https://x.com/CIADASEC) · [OpenCountdown](https://github.com/ciadasec/OpenCountdown) · [Apoie pelo LivePix](https://livepix.gg/ciadasec)
+[![X](https://img.shields.io/badge/𝕏-CIADASEC-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/CIADASEC)
+[![OpenCountdown](https://img.shields.io/badge/OpenCountdown-outro_projeto-172039?style=for-the-badge&logo=github&logoColor=white)](https://github.com/ciadasec/OpenCountdown)
+[![LivePix](https://img.shields.io/badge/APOIE_O_PROJETO-LivePix-22c55e?style=for-the-badge&logoColor=white)](https://livepix.gg/ciadasec)
+
+[Réveillon](https://github.com/topics/reveillon) • [Fireworks](https://github.com/topics/fireworks) • [New Year](https://github.com/topics/new-year) • [Canvas](https://github.com/topics/canvas) • [JavaScript](https://github.com/topics/javascript) • [Smart TV](https://github.com/topics/smart-tv) • [Countdown](https://github.com/topics/countdown) • [Open Source](https://github.com/topics/opensource)
+
+<sub>Open source · MIT License · Cia da Sec © 2026</sub>
 
 </div>
