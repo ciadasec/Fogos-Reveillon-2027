@@ -61,6 +61,10 @@ nav{display:none!important}
 @keyframes flutuar{50%{translate:0 -5px}}
 @keyframes virar{from{opacity:0;transform:rotateX(-90deg) scale(1.2)}}
 @keyframes pulsar{50%{scale:1.08}}
+/* Modo TV: evita recomposição contínua de texto e animações CSS. */
+html[data-quality="tv"] .bloco,html[data-quality="tv"] .bloco b.muda,
+html[data-quality="tv"] #painel,html[data-quality="tv"] .festa #frase{animation:none}
+html[data-quality="tv"] .festa #frase{text-shadow:0 0 10px #ffb84d}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Bebas+Neue&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
 </head>
@@ -73,6 +77,7 @@ nav{display:none!important}
 </nav>
 <script>
 const NIVEIS={
+  tv:{n:64,max:340,intervalo:1.35,rastro:.38,brilho:0,fumaca:0,crepita:0,dpr:.85,fps:24},
   baixo:{n:40,max:260,intervalo:1.6,rastro:.4,brilho:0,fumaca:0,crepita:0,dpr:.75},
   medio:{n:130,max:1400,intervalo:.9,rastro:.22,brilho:.55,fumaca:2,crepita:.04,dpr:1},
   ultra:{n:240,max:3200,intervalo:.65,rastro:.16,brilho:.8,fumaca:5,crepita:.08,dpr:1.5}
@@ -96,8 +101,9 @@ const fx=document.createElement('canvas'),f=fx.getContext('2d');
 const bl=document.createElement('canvas'),b2=bl.getContext('2d');
 const calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const R=(a,b)=>a+Math.random()*(b-a);
-let Q,nome,W,H,S,carga=1,media=16;
-let foguetes=[],faiscas=[],clarões=[],fumacas=[],t=0,prox=0,antes=performance.now();
+let Q,nome,W,H,S,carga=1,media=16,ultimoQuadro=0,ultimoTempo=0;
+const modoTV=()=>nome==='tv';
+let foguetes=[],faiscas=[],clarões=[],fumacas=[],t=0,prox=0;
 
 const brilho=document.createElement('canvas');brilho.width=brilho.height=64;
 {const g=brilho.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);
@@ -106,15 +112,20 @@ g.fillStyle=r;g.fillRect(0,0,64,64);}
 
 function montar(){
   W=innerWidth;H=innerHeight;S=Math.min(W,H)/700+.25;
-  const d=Math.min(devicePixelRatio||1,Q.dpr);
-  for(const k of [tela,fx]){k.width=W*d;k.height=H*d}
+  const limite=modoTV()?Math.min(960/W,540/H):2;
+  const d=Math.min(devicePixelRatio||1,Q.dpr,limite);
+  if(!(W>0&&H>0&&d>0))return;
+  for(const k of [tela,fx]){const largura=Math.max(1,Math.round(W*d)),altura=Math.max(1,Math.round(H*d));if(k.width!==largura||k.height!==altura){k.width=largura;k.height=altura}}
   c.setTransform(d,0,0,d,0,0);f.setTransform(d,0,0,d,0,0);
   hz=H*.76;
   bl.width=Math.max(1,W/6|0);bl.height=Math.max(1,H/6|0);
 }
 
 function qualidade(q){
-  nome=q;Q=NIVEIS[q];montar();
+  if(!NIVEIS[q])return;
+  nome=q;Q=NIVEIS[q];document.documentElement.setAttribute('data-quality',q);
+  carga=1;media=16;ultimoQuadro=0;ultimoTempo=0;
+  montar();
   faiscas.length=Math.min(faiscas.length,Q.max);
   document.querySelectorAll('[data-q]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.q===q));
   try{localStorage.setItem('qualidade',q)}catch(e){}
@@ -122,7 +133,7 @@ function qualidade(q){
 
 function lancar(x=R(W*.1,W*.9),y=R(H*.1,H*.5)){
   const dur=R(.9,1.4),x0=x+R(-60,60);
-  if(!festa)return;
+  if(!festa||foguetes.length>=(modoTV()?5:24))return;
   foguetes.push({x0,x,y,dur,i:0,px:x0,py:hz});
   assobio(dur);
 }
@@ -147,7 +158,7 @@ function estouro(x){
   o.connect(f1);f1.connect(g);
   if(audio.createStereoPanner){const p=audio.createStereoPanner();p.pan.value=x/W*2-1;g.connect(p);p.connect(audio.destination)}
   else g.connect(audio.destination);
-  o.start(audio.currentTime+.08);
+  o.onended=()=>{o.disconnect();f1.disconnect();g.disconnect()};o.start(audio.currentTime+.08);
 }
 
 function assobio(dur){
@@ -155,7 +166,7 @@ function assobio(dur){
   const o=audio.createOscillator(),g=audio.createGain(),a=audio.currentTime;
   o.frequency.setValueAtTime(R(600,800),a);o.frequency.exponentialRampToValueAtTime(R(1400,1900),a+dur);
   g.gain.setValueAtTime(.025,a);g.gain.exponentialRampToValueAtTime(.001,a+dur);
-  o.connect(g);g.connect(audio.destination);o.start(a);o.stop(a+dur);
+  o.connect(g);g.connect(audio.destination);o.onended=()=>{o.disconnect();g.disconnect()};o.start(a);o.stop(a+dur);
 }
 
 function explodir(x,y){
@@ -163,7 +174,7 @@ function explodir(x,y){
   const tipo=['peonia','anel','salgueiro','dupla','palma','crisantemo','coracao','estrela'][Math.random()*8|0];
   const matiz=tipo==='salgueiro'?42:R(0,360);
   const forca=R(170,270)*S,inc=R(.25,.8),giro=R(0,3.14);
-  const n=Math.min(tipo==='palma'?Q.n*.6:Q.n,Q.max*carga-faiscas.length)*carga|0;
+  const n=Math.max(0,Math.min((tipo==='palma'?Q.n*.6:Q.n)*carga,Q.max-faiscas.length)|0);
   for(let i=0;i<n;i++){
     let a=R(0,6.283),v=Math.sqrt(1-R(-1,1)**2)*forca,vx,vy,h=matiz,vida=R(1.1,1.8);
     if(tipo==='estrela'){
@@ -194,7 +205,7 @@ function explodir(x,y){
     const a=R(0,6.283),v=R(.1,.45)*forca;
     faiscas.push({x,y,px:x,py:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,h:48,vida:.6,max:.6,g:60,filha:true});
   }
-  clarões.push({x,y,h:matiz,a:1});
+  clarões.push({x,y,h:matiz,a:modoTV()?.65:1});
   if(clarões.length>4)clarões.shift();
   const teto=(nome==='ultra'||nome==='extremo')?28:18;
   if(fumacas.length>teto)fumacas.splice(0,fumacas.length-teto);
@@ -274,11 +285,15 @@ function tex(w,h,pixel){
   for(let y=0;y<h;y++)for(let x=0;x<w;x++)m.data.set(pixel(x,y),(y*w+x)*4);
   g.putImageData(m,0,0);return k;
 }
-const N=ruidoTex(512,256,96);
-// nuvens a partir do ruído
-const nuvens=tex(512,256,(x,y)=>[120,140,190,Math.max(0,N[y*512+x]-.5)*420*Math.sin(Math.PI*y/256)]);
+let nuvens;
+function texturaNuvens(){
+  if(!nuvens){const N=ruidoTex(256,128,48);
+    nuvens=tex(256,128,(x,y)=>[120,140,190,Math.max(0,N[y*256+x]-.5)*420*Math.sin(Math.PI*y/128)])}
+  return nuvens;
+}
 // 4 texturas de fumaça: ruído em várias oitavas com borda macia
-const FUMOS=[0,1,2,3].map(()=>{
+let FUMOS;
+function texturasFumo(){return FUMOS||(FUMOS=[0,1,2,3].map(()=>{
   const r=ruidoTex(128,128,40);
   const forma=(cor)=>tex(128,128,(x,y)=>{
     const borda=Math.hypot(x-64,y-64)/64,n=r[y*128+x];
@@ -286,7 +301,7 @@ const FUMOS=[0,1,2,3].map(()=>{
     return [...cor,a*255*Math.min(1,n*1.4)];
   });
   return {escura:forma([8,10,22]),clara:forma([190,195,215])};
-});
+}));}
 const tinta={};
 function fumoCor(i,h){
   const m=(Math.round(h/30)*30)%360,k=i+'-'+m;
@@ -315,13 +330,14 @@ const beira=document.createElement('canvas');
 let feita='';
 const margem=x=>.56+Math.sin(x*13)*.035+Math.sin(x*37)*.015;
 function gerarPraia(){
-  const w=Math.min(1280,Math.round(W*1.5))|0,h=Math.max(32,Math.round((H-hz)*w/W))|0;
+  const w=Math.max(1,Math.min(modoTV()?480:1280,Math.round(W*1.5)))|0,h=Math.max(32,Math.round((H-hz)*w/W))|0;
   if(feita===w+'x'+h)return;
   feita=w+'x'+h;beira.width=w;beira.height=h;
   const g=beira.getContext('2d'),m=g.createImageData(w,h),d=m.data;
   if(!(d.length>4))return;
-  const A=ruidoTex(512,512,64),B=ruidoTex(512,512,8);
-  const pega=(T,u,v)=>T[((v|0)&511)*512+((u|0)&511)];
+  const tamanho=modoTV()?128:512,mask=tamanho-1, escala=tamanho/512;
+  const A=ruidoTex(tamanho,tamanho,Math.max(8,64*escala)),B=ruidoTex(tamanho,tamanho,Math.max(4,8*escala));
+  const pega=(T,u,v)=>T[(((v*escala)|0)&mask)*tamanho+(((u*escala)|0)&mask)];
   // um mapa de altura para cada material
   const altAgua=new Float32Array(w*h),altAreia=new Float32Array(w*h);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
@@ -359,7 +375,9 @@ function gerarPraia(){
 // ondas que sobem na areia e recuam: período, alcance e formato diferentes
 function arrebentacao(t){
   const hb=H-hz;
-  [[5.3,.30,0,.011],[7.1,.22,.37,.019],[9.7,.38,.71,.007]].forEach(([per,alc,fase,freq],i)=>{
+  const passo=modoTV()?Math.max(24,W/64):10;
+  const ondas=[[5.3,.30,0,.011],[7.1,.22,.37,.019],[9.7,.38,.71,.007]];
+  (modoTV()?ondas.slice(0,2):ondas).forEach(([per,alc,fase,freq],i)=>{
     const ciclo=t/per+fase,f=ciclo%1,n=ciclo|0;
     // sobe depressa (40% do tempo) e volta devagar
     const sobe=f<.4?Math.sin(f/.4*1.5708):Math.cos((f-.4)/.6*1.5708)**2;
@@ -367,21 +385,35 @@ function arrebentacao(t){
     const linha=(x,q)=>hz+margem(x/W)*hb+q*(topo*(1+.3*Math.sin(x*freq+n*1.9)+.14*Math.sin(x*freq*3.7-n)));
     const contorno=(q,volta)=>{
       c.beginPath();
-      for(let x=0;x<=W+10;x+=10)x?c.lineTo(x,linha(x,q)):c.moveTo(x,linha(x,q));
-      if(volta){for(let x=W+10;x>=0;x-=10)c.lineTo(x,linha(x,0)-4);c.closePath()}
+      for(let x=0;x<W+passo;x+=passo)x?c.lineTo(x,linha(x,q)):c.moveTo(x,linha(x,q));
+      if(volta){for(let x=W+passo;x>=0;x-=passo)c.lineTo(x,linha(x,0)-4);c.closePath()}
     };
     // areia molhada que fica depois que a água recua
     if(f>=.4){c.globalAlpha=.28*(1-(f-.4)/.6);c.fillStyle='#060c1c';contorno(1,true);c.fill()}
     c.globalAlpha=.42;c.fillStyle='#27477a';contorno(sobe,true);c.fill();
     c.strokeStyle='#e8f2ff';
     c.globalAlpha=f<.4?.85:.85*(1-(f-.4)/.6);c.lineWidth=2.6;contorno(sobe);c.stroke();
-    c.globalAlpha*=.4;c.lineWidth=7;contorno(sobe*.94);c.stroke();
+    if(!modoTV()){c.globalAlpha*=.4;c.lineWidth=7;contorno(sobe*.94);c.stroke()}
   });
   c.globalAlpha=1;
 }
 const espelho=document.createElement('canvas'),esp=espelho.getContext('2d');
 function reflexo(t){
-  const hb=H-hz,d=tela.width/W,ew=Math.max(1,W/3|0),eh=Math.max(1,hz/3|0);
+  const hb=H-hz;
+  if(modoTV()){
+    // Evita copiar o canvas principal e dezenas de faixas do mar por quadro.
+    c.globalCompositeOperation='lighter';
+    for(const l of clarões){
+      c.fillStyle='hsl('+l.h+',90%,70%)';
+      for(let i=0;i<8;i++){
+        const k=i/8,w=(10+45*k)*S;
+        c.globalAlpha=Math.max(0,l.a*(1-k)*.6);
+        c.fillRect(l.x-w/2+Math.sin(i*3+t*2)*12*k,hz+2+k*hb*.5,w,2);
+      }
+    }
+    c.globalAlpha=1;c.globalCompositeOperation='source-over';return;
+  }
+  const d=tela.width/W,ew=Math.max(1,W/3|0),eh=Math.max(1,hz/3|0);
   if(espelho.width!==ew||espelho.height!==eh){espelho.width=ew;espelho.height=eh}
   esp.drawImage(tela,0,0,tela.width,hz*d,0,0,ew,eh);
   c.save();
@@ -418,14 +450,14 @@ function praia(){
   arrebentacao(t);
 }
 function cenario(){
-  if(nome==='baixo'){praia();return}
+  if(modoTV()||nome==='baixo'){praia();return}
   const t=performance.now()/1000,d=tela.width/W,leve=nome==='baixo';
   c.globalCompositeOperation='lighter';
   // céu: nuvens, raios e partículas que espalham a luz
   let forca=0;for(const l of clarões)forca=Math.max(forca,l.a);
   c.globalAlpha=.07+forca*.18;
   const dx=(t*6)%W;
-  c.drawImage(nuvens,dx,0,W,hz);c.drawImage(nuvens,dx-W,0,W,hz);
+  const n=texturaNuvens();c.drawImage(n,dx,0,W,hz);c.drawImage(n,dx-W,0,W,hz);
   c.fillStyle='#ffe2b0';
   for(const m of poeira){
     const x=(m.x+t*m.v)%1*W,y=m.y*hz;let v=0;
@@ -446,10 +478,11 @@ function cenario(){
 function desenhar(){
   if(nome==='baixo'){c.fillStyle='#050818';c.fillRect(0,0,W,H)}else c.drawImage(hdri,0,0,W,H);
   c.globalCompositeOperation='lighter';
-  if(nome!=='baixo')for(const l of clarões)luz(l.x,l.y,Math.max(W,H)*.6,l.h,l.a*l.a*.3);
+  if(!modoTV()&&nome!=='baixo')for(const l of clarões)luz(l.x,l.y,Math.max(W,H)*.6,l.h,l.a*l.a*.3);
   // fumaça VFX: textura que gira, cresce, sobe e acende com cada explosão
   const agora=performance.now()/1000;
   for(const s of fumacas){
+    texturasFumo();
     let l=null,forte=0;
     for(const k of clarões){const v=k.a/(1+Math.hypot(k.x-s.x,k.y-s.y)/(200*S));if(v>forte){forte=v;l=k}}
     const i=(s.d*997|0)%4,giro=s.d*50+agora*(s.d-.8)*.9,t=s.r*3*(1+(1-Math.min(1,s.a))*.7);
@@ -469,23 +502,34 @@ function desenhar(){
     b2.clearRect(0,0,bl.width,bl.height);b2.drawImage(fx,0,0,bl.width,bl.height);
     c.globalAlpha=Q.brilho;c.drawImage(bl,0,0,W,H);
   }
-  if(nome!=='baixo')for(const l of clarões){c.globalAlpha=l.a**4;const r=230*S;c.drawImage(brilho,l.x-r,l.y-r,r*2,r*2)}
+  if(!modoTV()&&nome!=='baixo')for(const l of clarões){c.globalAlpha=l.a**4;const r=230*S;c.drawImage(brilho,l.x-r,l.y-r,r*2,r*2)}
   c.globalAlpha=1;c.globalCompositeOperation='source-over';
   cenario();
 }
 
 function quadro(agora){
-  const dt=Math.min((agora-antes)/1000,.05);antes=agora;t+=dt;
-  media+=(Math.min(dt*1000,50)-media)*.05;
-  carga=Math.max(.35,Math.min(1,carga+(media>22?-.01:media<18?.003:0)));
-  if(innerWidth>=innerHeight){atualizar(dt);desenhar()}
   requestAnimationFrame(quadro);
+  if(document.hidden||innerWidth<innerHeight){ultimoQuadro=0;ultimoTempo=0;return}
+  const intervalo=1000/(modoTV()&&!festa?12:(Q.fps||60));
+  if(!ultimoQuadro)ultimoQuadro=agora-intervalo;
+  const decorrido=agora-ultimoQuadro;
+  if(decorrido+0.5<intervalo)return;
+  ultimoQuadro=agora-(decorrido%intervalo);
+  const dt=ultimoTempo?Math.min((agora-ultimoTempo)/1000,.15):intervalo/1000;
+  ultimoTempo=agora;t+=dt;
+  media+=(dt*1000-media)*.05;
+  const alvoFrame=intervalo*1.3;
+  carga=Math.max(.35,Math.min(1,carga+(media>alvoFrame?-.018:media<intervalo*1.1?.004:0)));
+  atualizar(dt);desenhar();
 }
 
-let inicial='medio';
-try{const s=localStorage.getItem('qualidade');if(NIVEIS[s])inicial=s}catch(e){}
+// O modo TV é o padrão, inclusive após atualizações (não reutiliza Ultra antigo).
+let inicial='tv';
+try{const q=new URLSearchParams(location.search).get('q');if(NIVEIS[q])inicial=q}catch(e){}
 qualidade(inicial);
-addEventListener('resize',montar);
+let timerResize;
+addEventListener('resize',()=>{clearTimeout(timerResize);timerResize=setTimeout(montar,150)});
+document.addEventListener('visibilitychange',()=>{ultimoQuadro=0;ultimoTempo=0;});
 addEventListener('pointerup',ligarSom);
 let ultimo;
 tela.addEventListener('pointerdown',e=>{ultimo=[e.clientX,e.clientY];navigator.vibrate?.(25)});
@@ -501,19 +545,19 @@ function escreverAno(){
   const g=k.getContext('2d',{willReadFrequently:true});
   g.font='bold 64px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
   g.fillStyle='#fff';g.fillText('2027',100,34,196);
-  const d=g.getImageData(0,0,200,64).data,passo=nome==='baixo'?5:4,e=Math.min(W*.9,600)/200,y0=H*.3;
+  const d=g.getImageData(0,0,200,64).data,passo=modoTV()?6:nome==='baixo'?5:4,e=Math.min(W*.9,600)/200,y0=H*.3;
   for(let y=0;y<64;y+=passo)for(let x=0;x<200;x+=passo){
     if(d[(y*200+x)*4+3]<128)continue;
     const px=W/2+(x-100)*e,py=y0+(y-32)*e;
-    faiscas.push({x:px,y:py,px:px-1,py,vx:R(-4,4),vy:R(-4,4),h:45,vida:2.4,max:2.4,g:6,filha:true});
+    if(faiscas.length<Q.max)faiscas.push({x:px,y:py,px:px-1,py,vx:R(-4,4),vy:R(-4,4),h:45,vida:2.4,max:2.4,g:6,filha:true});
   }
   clarões.push({x:W/2,y:y0,h:45,a:1});
   estouro(W/2);
 }
 function final(){
-  const q={baixo:6,medio:10,ultra:14,extremo:22,show:12}[nome];
-  for(let i=0;i<q;i++)setTimeout(()=>{if(!document.hidden)lancar()},i*140);
-  setTimeout(escreverAno,q*140+1600);
+  const q={tv:5,baixo:6,medio:10,ultra:14,extremo:22,show:12}[nome],espaco=modoTV()?450:140;
+  for(let i=0;i<q;i++)setTimeout(()=>{if(!document.hidden&&festa)lancar()},i*espaco);
+  setTimeout(()=>{if(festa)escreverAno()},q*espaco+1600);
 }
 tela.addEventListener('pointerdown',()=>{clearTimeout(segurando);segurando=setTimeout(final,700)});
 for(const ev of ['pointerup','pointercancel','pointerleave'])tela.addEventListener(ev,()=>clearTimeout(segurando));
@@ -540,7 +584,7 @@ function relogio(){
   if(cx.childElementCount!==partes.length)cx.innerHTML=partes.map(q=>`<div class="bloco"><b></b><small>${q[0]}</small></div>`).join('');
   partes.forEach((q,i)=>{
     const b=cx.children[i].firstChild,v=p(q[1]);
-    if(b.textContent!==v){b.textContent=v;b.classList.remove('muda');void b.offsetWidth;b.classList.add('muda')}
+    if(b.textContent!==v){b.textContent=v;if(!modoTV()){b.classList.remove('muda');void b.offsetWidth;b.classList.add('muda')}}
   });
 }
 // ensaio: 5 toques no contador começam uma contagem de 10 segundos
@@ -550,23 +594,28 @@ el('contador').addEventListener('pointerup',()=>{ligarSom();if(++toques===5){
   // o ensaio volta sozinho para a contagem real depois da festa
   if(alvo<real)setTimeout(()=>{
     if(Date.now()>=real)return;
-    festa=false;toques=0;alvo=real;
+    festa=false;toques=0;alvo=real;foguetes=[];faiscas=[];clarões=[];fumacas=[];f.clearRect(0,0,W,H);
     el('painel').className='';el('frase').textContent='Falta pouco para 2027';el('contador').innerHTML='';
     relogio();
   },40000);
 }});
-addEventListener('pointerup',()=>{el('dica').textContent='';if(!document.fullscreenElement)document.documentElement.requestFullscreen?.()?.catch(()=>{});navigator.wakeLock?.request('screen').catch(()=>{})});
+let wakeLock=null, pedindoWakeLock=false;
+function pedirWakeLock(){
+  if(!navigator.wakeLock||wakeLock||pedindoWakeLock)return;
+  pedindoWakeLock=true;
+  navigator.wakeLock.request('screen').then(lock=>{wakeLock=lock;lock.addEventListener('release',()=>{wakeLock=null})}).catch(()=>{}).then(()=>{pedindoWakeLock=false});
+}
+addEventListener('pointerup',()=>{el('dica').textContent='';if(!document.fullscreenElement)document.documentElement.requestFullscreen?.()?.catch(()=>{});pedirWakeLock()});
 // teclado e controle remoto: Enter/OK liga som e tela cheia; E faz o ensaio
 addEventListener('keydown',e=>{
   if(e.key==='Enter'||e.key===' '){
     ligarSom();el('dica').textContent='';
     if(!document.fullscreenElement)document.documentElement.requestFullscreen?.()?.catch(()=>{});
-    navigator.wakeLock?.request('screen').catch(()=>{});
+    pedirWakeLock();
   }
   if(e.key==='e'||e.key==='E'){toques=4;el('contador').dispatchEvent(new Event('pointerup'))}
 });
 el('dica').textContent='Clique, toque ou aperte OK para ativar o som';
-qualidade('ultra');
 relogio();setInterval(relogio,250);
 </script>
 </body>
