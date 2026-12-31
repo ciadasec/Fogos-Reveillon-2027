@@ -291,6 +291,68 @@ function texturaNuvens(){
     nuvens=tex(256,128,(x,y)=>[120,140,190,Math.max(0,N[y*256+x]-.5)*420*Math.sin(Math.PI*y/128)])}
   return nuvens;
 }
+// Nuvens reativas: uma textura pequena e até 12 tons em cache.
+// Não há blur, leitura do canvas principal ou gradientes por quadro no modo TV.
+const nuvemW=192,nuvemH=80;
+let nuvemBase=null;
+const nuvemTintas=Object.create(null);
+const bancosNuvens=[
+  {x:.13,y:.20,w:.53,h:.20,v:3,op:.52},
+  {x:.56,y:.33,w:.64,h:.19,v:2,op:.60},
+  {x:.92,y:.16,w:.46,h:.16,v:4,op:.44}
+];
+function texturaBanco(){
+  if(nuvemBase)return nuvemBase;
+  const noise=ruidoTex(nuvemW,nuvemH,24);
+  const volumes=[[-.67,.12,.42,.58],[-.37,-.12,.49,.71],[-.04,-.33,.52,.73],[.31,-.03,.49,.66],[.66,.12,.38,.50]];
+  nuvemBase=tex(nuvemW,nuvemH,(x,y)=>{
+    const u=x/(nuvemW-1)*2-1,v=y/(nuvemH-1)*2-1;
+    let corpo=0;
+    for(let i=0;i<volumes.length;i++){
+      const l=volumes[i],d=((u-l[0])/l[2])**2+((v-l[1])/l[3])**2;
+      corpo=Math.max(corpo,1-d);
+    }
+    const n=noise[y*nuvemW+x];
+    const borda=Math.max(0,Math.min(1,corpo*2.1+(n-.45)*1.5));
+    const limite=Math.max(0,1-Math.abs(u)**5)*Math.max(0,1-Math.abs(v)**5);
+    const a=255*borda*limite*(.58+.42*n);
+    return [63+58*n,76+63*n,118+58*n,a];
+  });
+  return nuvemBase;
+}
+function nuvemCor(h){
+  const tom=((Math.round(h/30)*30)%360+360)%360;
+  if(!nuvemTintas[tom]){
+    const k=document.createElement('canvas');k.width=nuvemW;k.height=nuvemH;
+    const g=k.getContext('2d');g.drawImage(texturaBanco(),0,0);
+    g.globalCompositeOperation='source-in';g.fillStyle='hsl('+tom+',86%,65%)';g.fillRect(0,0,nuvemW,nuvemH);
+    nuvemTintas[tom]=k;
+  }
+  return nuvemTintas[tom];
+}
+function nuvensReativas(tempo){
+  const base=texturaBanco();
+  c.globalCompositeOperation='source-over';
+  for(let i=0;i<bancosNuvens.length;i++){
+    const n=bancosNuvens[i],w=W*n.w,h=H*n.h,
+      x=W*n.x-w/2+Math.sin(tempo*.045+i*2)*W*.065,
+      y=hz*n.y-h/2+Math.sin(tempo*.03+i)*H*.012;
+    c.globalAlpha=n.op;c.drawImage(base,x,y,w,h);
+    let maior=0,fonte=null;
+    for(let j=0;j<clarões.length;j++){
+      const l=clarões[j],distX=(l.x-x-w*.5)/(w*.8),distY=(l.y-y-h*.5)/(H*.44);
+      const intensidade=l.a*Math.max(0,1-(distX*distX+distY*distY)*.50);
+      if(intensidade>maior){maior=intensidade;fonte=l}
+    }
+    if(fonte&&maior>.025){
+      c.globalCompositeOperation='lighter';
+      c.globalAlpha=Math.min(.68,maior*n.op*(calmo?.55:1.15));
+      c.drawImage(nuvemCor(fonte.h),x,y,w,h);
+      c.globalCompositeOperation='source-over';
+    }
+  }
+  c.globalAlpha=1;
+}
 // 4 texturas de fumaça: ruído em várias oitavas com borda macia
 let FUMOS;
 function texturasFumo(){return FUMOS||(FUMOS=[0,1,2,3].map(()=>{
@@ -477,6 +539,7 @@ function cenario(){
 
 function desenhar(){
   if(nome==='baixo'){c.fillStyle='#050818';c.fillRect(0,0,W,H)}else c.drawImage(hdri,0,0,W,H);
+  if(modoTV()||nome==='baixo')nuvensReativas(t);
   c.globalCompositeOperation='lighter';
   if(!modoTV()&&nome!=='baixo')for(const l of clarões)luz(l.x,l.y,Math.max(W,H)*.6,l.h,l.a*l.a*.3);
   // fumaça VFX: textura que gira, cresce, sobe e acende com cada explosão
