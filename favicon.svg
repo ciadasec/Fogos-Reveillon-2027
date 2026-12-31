@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs><linearGradient id="night" x2="0" y2="1"><stop stop-color="#111b46"/><stop offset="1" stop-color="#050818"/></linearGradient><linearGradient id="sea" x2="1" y2="0"><stop stop-color="#1b4073"/><stop offset=".55" stop-color="#7797cd"/><stop offset="1" stop-color="#1b4073"/></linearGradient></defs>
+<rect x="3" y="3" width="122" height="122" rx="29" fill="url(#night)" stroke="#e8bd70" stroke-width="3"/>
+<g transform="translate(64 48)" stroke="#ffe4a2" stroke-width="4.3" stroke-linecap="round"><path d="M0-27V-13 M0 13v27 M-28 0h15 M13 0h15 M-20-20l10 10 M10 10l10 10 M20-20L10-10 M-10 10l-10 10"/><circle r="5" fill="#fff5d6" stroke="none"/></g>
+<g fill="#e6a9fc"><circle cx="25" cy="28" r="2.5"/><circle cx="100" cy="26" r="3"/><circle cx="27" cy="69" r="2"/><circle cx="104" cy="61" r="2.5"/></g>
+<path d="M9 95 Q28 88 45 95 T82 95 T119 95 V107 Q100 116 81 111 T45 111 T9 108Z" fill="url(#sea)"/><path d="M19 98Q33 93 47 98T75 98T104 98" stroke="#e1eaff" stroke-opacity=".8" stroke-width="2" fill="none"/></svg>
