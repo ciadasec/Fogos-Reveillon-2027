@@ -4,7 +4,7 @@
 
 <br>
 
-[![Versão](https://img.shields.io/badge/versão-v1.0.1-e8bd70?style=for-the-badge)](https://github.com/ciadasec/Fogos-Reveillon-2027)
+[![Versão](https://img.shields.io/badge/versão-v1.1.0-e8bd70?style=for-the-badge)](https://github.com/ciadasec/Fogos-Reveillon-2027)
 [![Licença MIT](https://img.shields.io/badge/licença-MIT-22c55e?style=for-the-badge)](LICENSE)
 [![HTML5](https://img.shields.io/badge/HTML5-Canvas-E34F26?style=for-the-badge&logo=html5&logoColor=white)](index.html)
 [![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](index.html)
@@ -47,7 +47,7 @@ O áudio pode exigir uma interação do usuário; navegadores podem restringir r
 | Recurso | Descrição |
 | :--- | :--- |
 | Contagem regressiva | Usa o horário local do aparelho, sem depender de servidor. |
-| Praia animada | Céu, mar, areia e reflexos desenhados em Canvas. |
+| Praia animada | Céu com nuvens que reagem à cor dos fogos, mar, areia e reflexos em Canvas. |
 | Fogos de artifício | Partículas, rastros, fumaça, clarões e coreografias. |
 | Áudio | Efeitos sonoros procedurais com Web Audio API, sem arquivos de música. |
 | Interação | Após a virada, toque no céu para lançar fogos e mantenha pressionado para o espetáculo final. |
