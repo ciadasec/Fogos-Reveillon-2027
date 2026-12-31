@@ -4,14 +4,14 @@
 
 <br>
 
-[![Versão](https://img.shields.io/badge/versão-v1.0.0-e8bd70?style=for-the-badge)](https://github.com/ciadasec/Fogos-Reveillon-2027)
+[![Versão](https://img.shields.io/badge/versão-v1.0.1-e8bd70?style=for-the-badge)](https://github.com/ciadasec/Fogos-Reveillon-2027)
 [![Licença MIT](https://img.shields.io/badge/licença-MIT-22c55e?style=for-the-badge)](LICENSE)
 [![HTML5](https://img.shields.io/badge/HTML5-Canvas-E34F26?style=for-the-badge&logo=html5&logoColor=white)](index.html)
 [![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](index.html)
 
 **Uma praia animada, uma contagem regressiva e um show de fogos para celebrar 2027.**
 
-### [Abrir a experiência ao vivo → webatlas.com.br](https://webatlas.com.br/)
+### [Abrir a experiência ao vivo → anonovo.webatlas.com.br](https://anonovo.webatlas.com.br/)
 
 Sem cadastro · Sem instalação · Gratuito · Código aberto
 
@@ -25,7 +25,7 @@ O objetivo é simples: abrir um endereço no navegador e aproveitar a festa, sem
 
 ## Como usar na TV
 
-1. Abra **[webatlas.com.br](https://webatlas.com.br/)** no navegador da Smart TV.
+1. Abra **[anonovo.webatlas.com.br](https://anonovo.webatlas.com.br/)** no navegador da Smart TV.
 2. Pressione **OK** (ou Enter) para tentar ativar o áudio e o modo tela cheia.
 3. Deixe a página aberta. Use o relógio e o fuso horário corretos do dispositivo.
 4. Na meia-noite local, a comemoração começa automaticamente.
@@ -37,6 +37,8 @@ O objetivo é simples: abrir um endereço no navegador e aproveitar a festa, sem
 - No computador, pressione **E** para iniciar um ensaio de 10 segundos.
 - No celular, gire para o modo paisagem e toque cinco vezes na contagem.
 - O ensaio retorna à contagem real depois de aproximadamente 40 segundos, caso a meia-noite ainda não tenha chegado.
+
+Por padrão, o modo TV limita a resolução interna a 960 × 540, a praia a 12 quadros/s e a celebração a 24 quadros/s. Para computadores mais potentes, use `?q=ultra` no endereço.
 
 O áudio pode exigir uma interação do usuário; navegadores podem restringir reprodução automática, tela cheia e bloqueio de suspensão.
 
