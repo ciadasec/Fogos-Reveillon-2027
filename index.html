@@ -426,7 +426,8 @@ function gerarPraia(){
       const [nx,ny,nz]=normal(altAreia,x,y,14);
       const luz=Math.max(0,nx*.45-ny*.55+nz*.7),grao=(Math.random()-.5)*22;
       const seca=Math.min(1,areia/.12),base=(.55+.45*seca)*(.35+.9*luz);
-      r=112*base+grao;gr=88*base+grao*.85;b=68*base+grao*.7+(1-seca)*24;
+      // Bege acinzentado sob luz noturna, sem saturação amarela.
+      r=87*base+grao;gr=85*base+grao*.94;b=82*base+grao*.86+(1-seca)*12;
       const espuma=Math.max(0,1-areia/.05)*(pega(B,x*1.3,y*4)*1.7-.25);
       if(espuma>0){r+=espuma*170;gr+=espuma*180;b+=espuma*190}
     }
@@ -529,7 +530,7 @@ function cenario(){
   praia();
   let g;
   c.globalCompositeOperation='soft-light';
-  g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(40,70,200,.5)');g.addColorStop(1,'rgba(255,140,70,.35)');
+  g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(40,70,200,.5)');g.addColorStop(1,'rgba(142,150,175,.19)');
   c.fillStyle=g;c.fillRect(0,0,W,H);
   c.globalCompositeOperation='source-over';
   g=c.createRadialGradient(W/2,H/2,Math.min(W,H)*.4,W/2,H/2,Math.max(W,H)*.75);
